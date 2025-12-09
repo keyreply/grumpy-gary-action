@@ -160,8 +160,35 @@ jobs:
 |-------|----------|---------|-------------|
 | `anthropic-api-key` | Yes | - | Your Anthropic API key |
 | `github-token` | Yes | - | GitHub token (usually `${{ secrets.GITHUB_TOKEN }}`) |
+| `allowed-orgs` | No | `keyreply` | Comma-separated list of allowed GitHub organizations (leave empty to allow all) |
 | `model` | No | `claude-sonnet-4-20250514` | Claude model to use |
 | `max-diff-size` | No | `50000` | Max diff characters before truncating |
+
+## Organization Restrictions
+
+By default, Grumpy Gary only reviews PRs from the `keyreply` organization. This is a security feature to prevent unauthorized use of your Anthropic API credits.
+
+### Restrict to specific organizations
+
+```yaml
+- name: Grumpy Gary Review
+  uses: keyreply/grumpy-gary-action@main
+  with:
+    anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+    github-token: ${{ secrets.GITHUB_TOKEN }}
+    allowed-orgs: 'keyreply,my-other-org'
+```
+
+### Allow all organizations (not recommended for public actions)
+
+```yaml
+- name: Grumpy Gary Review
+  uses: keyreply/grumpy-gary-action@main
+  with:
+    anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+    github-token: ${{ secrets.GITHUB_TOKEN }}
+    allowed-orgs: ''  # Empty string allows all
+```
 
 ## Example Review
 

@@ -13,6 +13,10 @@ inputs:
   github-token:
     description: 'GitHub token for PR access'
     required: true
+  allowed-orgs:
+    description: 'Comma-separated list of allowed GitHub organizations (leave empty to allow all)'
+    required: false
+    default: 'keyreply'
   model:
     description: 'Claude model to use'
     required: false
@@ -33,6 +37,35 @@ outputs:
 runs:
   using: 'composite'
   steps:
+    - name: Validate organization access
+      shell: bash
+      run: |
+        ALLOWED_ORGS="${{ inputs.allowed-orgs }}"
+        REPO_OWNER="${{ github.repository_owner }}"
+
+        # If allowed-orgs is empty, allow all
+        if [ -z "$ALLOWED_ORGS" ]; then
+          echo "No organization restrictions configured - allowing all"
+          exit 0
+        fi
+
+        # Convert comma-separated list to array and check membership
+        IFS=',' read -ra ORGS <<< "$ALLOWED_ORGS"
+        for org in "${ORGS[@]}"; do
+          # Trim whitespace
+          org=$(echo "$org" | xargs)
+          if [ "$org" == "$REPO_OWNER" ]; then
+            echo "Organization '$REPO_OWNER' is authorized"
+            exit 0
+          fi
+        done
+
+        echo "ERROR: Organization '$REPO_OWNER' is not authorized to use Grumpy Gary."
+        echo "Allowed organizations: $ALLOWED_ORGS"
+        echo ""
+        echo "Gary says: 'In MY day, we didn't just let ANYONE borrow our code reviewers!'"
+        exit 1
+
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
